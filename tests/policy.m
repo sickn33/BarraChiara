@@ -58,42 +58,42 @@ int main() {
                       @{@"version" : @YES,
                         @"clients" : @[ a ]})}),
               @"boolean schema version");
-        check(!reason(apps(@[ a, b ], ids), both), @"due app approvate");
-        check(!reason(apps(@[ a ], ids), @[ Tiles ]), @"solo Tiles");
-        check(!reason(apps(@[ b ], ids), @[ Canvas ]), @"solo Canvas");
-        check(reason(apps(@[ a, b ], ids), @[ Tiles ]) != nil, @"scelta parziale");
-        check(reason(apps(@[ a, b ], @[ m ]), both) != nil, @"attività blu abilitata");
-        check(reason(apps(@[ a, fake(@"nuova", @"TEAM") ], ids), both) != nil, @"app sconosciuta");
-        check(reason(apps(@[ fake(m, @"OTHER") ], ids), both) != nil, @"stesso bundle con Team ID diverso");
-        check(reason(apps(@[ fake(m, @"") ], ids), both) != nil, @"Team ID mancante");
-        check(reason(nil, both) != nil, @"stato non disponibile");
-        check(reason(@[], both) != nil, @"nessuna app attiva");
-        check(clients(@{}) == nil, @"schermo bloccato senza elenco");
+        check(!reason(apps(@[ a, b ], ids), both), @"two selected apps");
+        check(!reason(apps(@[ a ], ids), @[ Tiles ]), @"Tiles only");
+        check(!reason(apps(@[ b ], ids), @[ Canvas ]), @"Canvas only");
+        check(reason(apps(@[ a, b ], ids), @[ Tiles ]) != nil, @"partial selection");
+        check(reason(apps(@[ a, b ], @[ m ]), both) != nil, @"blue Live Activity enabled");
+        check(reason(apps(@[ a, fake(@"new", @"TEAM") ], ids), both) != nil, @"unknown app");
+        check(reason(apps(@[ fake(m, @"OTHER") ], ids), both) != nil, @"same bundle with a different team ID");
+        check(reason(apps(@[ fake(m, @"") ], ids), both) != nil, @"missing team ID");
+        check(reason(nil, both) != nil, @"state unavailable");
+        check(reason(@[], both) != nil, @"no active app");
+        check(clients(@{}) == nil, @"locked screen without an activity list");
         check(clients(
                   @{@"DisplayInUseState" : encode(
                       @{@"version" : @2,
                         @"clients" : @[ a ]})}) == nil,
-              @"schema futuro");
-        check(apps(@[ @{} ], ids) == nil, @"client non valido");
+              @"future schema");
+        check(apps(@[ @{} ], ids) == nil, @"invalid client");
         check(fails(^{
                   rows(nil);
               }),
-              @"menu mancante");
+              @"missing menu");
         check(fails(^{
                   rows(encode(@[ @{} ]));
               }),
-              @"menu incompleto");
-        NSArray *other = @[ @{@"bundle" : @{@"_0" : @"estranea"}}, @{@"isAllowed" : @YES, @"kept" : @7} ];
+              @"incomplete menu");
+        NSArray *other = @[ @{@"bundle" : @{@"_0" : @"unrelated"}}, @{@"isAllowed" : @YES, @"kept" : @7} ];
         NSDictionary *v = @{@"isAllowed" : @YES, @"keep" : @22};
         NSArray *before = replaceEntry(other, v);
         check(fails(^{
                   rows(encode([before arrayByAddingObjectsFromArray:before]));
               }),
-              @"indicatore duplicato");
+              @"duplicate indicator");
         check(fails(^{
                   entry(replaceEntry(other, @{@"isAllowed" : @"false"}));
               }),
-              @"tipo errato");
+              @"incorrect value type");
         __block NSArray *menu = before;
         __block NSDictionary *log = nil;
         __block int writes = 0, mode = 0;
@@ -127,41 +127,41 @@ int main() {
         };
         s.settle = ^{
             if (mode == 5)
-                why = @"nuova";
+                why = @"new";
         };
         [s update:YES];
-        check(log && [entry(menu) isEqual:setting(v, NO)], @"applicazione e registro");
+        check(log && [entry(menu) isEqual:setting(v, NO)], @"apply and journal");
         int n = writes;
         [s update:NO];
-        check(writes == n, @"nessuna scrittura a riposo");
+        check(writes == n, @"no idle writes");
         [s restore];
-        check(!log && [menu isEqual:before], @"ripristino esatto");
+        check(!log && [menu isEqual:before], @"exact restoration");
         n = writes;
         [s restore];
-        check(n == writes, @"doppio ripristino senza effetti");
+        check(n == writes, @"repeated restore is idempotent");
         menu = other;
         [s update:YES];
-        check(![entry(menu)[@"isAllowed"] boolValue], @"creazione temporanea");
-        why = @"non scelta";
+        check(![entry(menu)[@"isAllowed"] boolValue], @"temporary entry creation");
+        why = @"unselected";
         [s update:NO];
-        check(!log && [menu isEqual:other], @"nuova app ripristina lo stato");
+        check(!log && [menu isEqual:other], @"new app restores the previous state");
         why = nil;
         menu = replaceEntry(other, setting(v, NO));
         n = writes;
         [s update:YES];
         [s restore];
-        check(!log && writes == n, @"preferenza già nascosta intatta");
+        check(!log && writes == n, @"existing hidden preference preserved");
         menu = before;
         [s update:NO];
         menu = replaceEntry(menu, @{@"isAllowed" : @NO, @"keep" : @42});
         [s restore];
         check([entry(menu)[@"keep"] isEqual:@42] && [entry(menu)[@"isAllowed"] boolValue],
-              @"metadati aggiornati preservati");
+              @"updated metadata preserved");
         menu = other;
         [s update:YES];
         menu = [menu arrayByAddingObjectsFromArray:other];
         [s restore];
-        check([menu isEqual:[other arrayByAddingObjectsFromArray:other]], @"altre voci intatte");
+        check([menu isEqual:[other arrayByAddingObjectsFromArray:other]], @"unrelated entries untouched");
         menu = before;
         mode = 1;
         n = writes;
@@ -169,29 +169,29 @@ int main() {
                   [s update:YES];
               }) &&
                   writes == n,
-              @"registro non scrivibile");
+              @"unwritable journal");
         mode = 2;
         check(fails(^{
                   [s update:YES];
               }) &&
                   !log && [menu isEqual:before],
-              @"scrittura negata");
+              @"write denied");
         mode = 3;
         check(fails(^{
                   [s update:YES];
               }) &&
                   !log && [menu isEqual:before],
-              @"falso successo della scrittura");
+              @"unconfirmed write");
         menu = other;
         mode = 4;
         check(fails(^{
                   [s update:YES];
               }) &&
                   !log && [menu isEqual:other],
-              @"seconda scrittura fallita e annullata");
+              @"rollback after failed second write");
         mode = 5;
         [s update:YES];
-        check(!log && [menu isEqual:other], @"nuova app durante la transizione");
+        check(!log && [menu isEqual:other], @"new app during transition");
         why = nil;
         mode = 0;
         [s update:YES];
@@ -200,17 +200,17 @@ int main() {
                   [s restore];
               }) &&
                   log,
-              @"registro conservato dopo revoca");
+              @"journal retained after access revocation");
         mode = 0;
         [s restore];
-        check(!log && [menu isEqual:other], @"ripresa dopo revoca");
+        check(!log && [menu isEqual:other], @"recovery after access revocation");
         log = @{@"present" : @YES};
         n = writes;
         check(fails(^{
                   [s restore];
               }) &&
                   writes == n,
-              @"registro danneggiato");
+              @"damaged journal");
         log = nil;
         mode = 0;
         for (int i = 0; i < 1000; i++) {
@@ -221,7 +221,7 @@ int main() {
                 [s update:YES];
                 [s update:NO];
                 if (i % 3 == 0) {
-                    why = @"nuova";
+                    why = @"new";
                     [s update:YES];
                 }
                 [s restore];
@@ -229,7 +229,7 @@ int main() {
                     return 2;
             }
         }
-        check(YES, @"1000 cicli di attivazione e ripristino");
+        check(YES, @"1000 apply and restore cycles");
         NSArray *recent = @[
             @{@"source" : @{@"identityKey" : @"bundle:other"},
               @"usage" : @{@"lastUsageTime" : @100}},
@@ -241,11 +241,11 @@ int main() {
               @"usage" : @{@"lastUsageTime" : @999}}
         ];
         NSDictionary *ua = @{@"DisplayInUseState" : encode(@{@"usage" : recent})};
-        check(lastOtherUse(ua, both, 150) == 100, @"recupero dopo attività esterna");
-        check(lastOtherUse(ua, both, 195) == 0, @"nessuna ripetizione per attività scadute");
-        check(lastOtherUse(ua, @[ Canvas ], 150) == 140, @"scelta parziale in transizione");
-        check(lastOtherUse(@{}, both, 150) == 0, @"storico assente");
-        printf("%d verifiche superate\n", count);
+        check(lastOtherUse(ua, both, 150) == 100, @"recovery after external activity");
+        check(lastOtherUse(ua, both, 195) == 0, @"expired activity does not trigger a retry");
+        check(lastOtherUse(ua, @[ Canvas ], 150) == 140, @"partial selection during transition");
+        check(lastOtherUse(@{}, both, 150) == 0, @"no history");
+        printf("%d checks passed\n", count);
         return 0;
     }
 }

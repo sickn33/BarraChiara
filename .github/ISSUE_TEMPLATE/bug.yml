@@ -8,7 +8,7 @@ body:
     id: version
     attributes:
       label: macOS version, chip and BarraChiara version
-      placeholder: macOS 27.3, Apple silicon, 0.4.0 beta 1
+      placeholder: macOS 27.3, Apple silicon, 0.4.0 beta 2
     validations:
       required: true
   - type: dropdown

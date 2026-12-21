@@ -1,6 +1,6 @@
 build/
 dist/
 .DS_Store
-prove/
+test-results/
 *.plist.bak
 __pycache__/

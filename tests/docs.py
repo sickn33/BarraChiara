@@ -1,0 +1,40 @@
+"""Check the English landing page, release links, product metadata and local assets."""
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+import xml.etree.ElementTree as ET
+
+class Page(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.tags = []
+
+    def handle_starttag(self, tag, attrs):
+        self.tags.append((tag, dict(attrs)))
+
+page = Page()
+source = Path('docs/index.html').read_text()
+page.feed(source)
+ids = [a['id'] for _, a in page.tags if 'id' in a]
+assert len(ids) == len(set(ids))
+assert ('html', {'lang': 'en'}) in page.tags
+assert sum(tag == 'h1' for tag, _ in page.tags) == 1
+product = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', source, re.S)[1])
+assert product['name'] == 'BarraChiara' and product['@type'] == 'SoftwareApplication'
+assert product['downloadUrl'] in Path('README.md').read_text()
+assert product['softwareVersion'] in product['downloadUrl']
+assert any(attrs.get('href') == product['downloadUrl'] for _, attrs in page.tags)
+assert ET.parse('docs/sitemap.xml').findtext('.//{*}loc') == product['url']
+assert any(attrs.get('rel') == 'canonical' and attrs['href'] == product['url'] for _, attrs in page.tags)
+for tag, attrs in page.tags:
+    if tag == 'img':
+        assert 'alt' in attrs
+    ref = attrs.get('href') or attrs.get('src')
+    if not ref or ref.startswith('https://'):
+        continue
+    if ref.startswith('#'):
+        assert ref[1:] in ids, ref
+    else:
+        assert (Path('docs') / ref).exists(), ref
+print('Documentation checks passed')

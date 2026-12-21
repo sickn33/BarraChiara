@@ -7,7 +7,7 @@
 #import <sys/stat.h>
 #import <unistd.h>
 
-static NSString *const Prefs = @"scelta.plist";
+static NSString *const Prefs = @"selection.plist";
 static BOOL locked(void) {
 #ifdef BAR_TEST
     return NO;
@@ -282,10 +282,10 @@ static void login(BOOL turnOn) {
     login(NO);
     require(saveState(Prefs, nil), @"Could not remove saved choices.");
     closeScopes();
-    require(saveState(@"menu.plist", nil) && saveState(@"attivita.plist", nil),
+    require(saveState(@"menu.plist", nil) && saveState(@"activity.plist", nil),
             @"Could not remove local access bookmarks.");
 #ifdef BAR_PANEL
-    if (mockLogin || self.running || loadState(Prefs) || loadState(@"originale.plist"))
+    if (mockLogin || self.running || loadState(Prefs) || loadState(@"restore.plist"))
         abort();
     fprintf(stderr, "Panel and restore passed\n");
 #endif
@@ -381,10 +381,10 @@ static void login(BOOL turnOn) {
         [a addButtonWithTitle:needsAccess ? @"Read activities" : self.running ? @"Apply" : @"Enable"];
         a.buttons.firstObject.enabled = needsAccess || tokens.count;
         [a addButtonWithTitle:self.running ? @"Close" : @"Cancel"];
-        if (self.running || [NSFileManager.defaultManager fileExistsAtPath:statePath(@"originale.plist")] ||
+        if (self.running || [NSFileManager.defaultManager fileExistsAtPath:statePath(@"restore.plist")] ||
             [NSFileManager.defaultManager fileExistsAtPath:statePath(Prefs)] ||
             [NSFileManager.defaultManager fileExistsAtPath:statePath(@"menu.plist")] ||
-            [NSFileManager.defaultManager fileExistsAtPath:statePath(@"attivita.plist")] || loginActive() ||
+            [NSFileManager.defaultManager fileExistsAtPath:statePath(@"activity.plist")] || loginActive() ||
             pendingLogin())
             [a addButtonWithTitle:@"Restore and Quit"];
 #ifdef BAR_PANEL
@@ -395,7 +395,7 @@ static void login(BOOL turnOn) {
             @try {
                 [self finish];
             } @catch (NSException *e) {
-                if (loadState(@"originale.plist")) {
+                if (loadState(@"restore.plist")) {
                     openScopes(YES);
                     [self finish];
                 } else
@@ -457,7 +457,7 @@ static void login(BOOL turnOn) {
         } @catch (NSException *e) {
             require([NSFileManager.defaultManager
                         moveItemAtPath:statePath(Prefs)
-                                toPath:statePath([@"scelta-danneggiata-"
+                                toPath:statePath([@"damaged-selection-"
                                            stringByAppendingString:NSUUID.UUID.UUIDString])
                                  error:nil],
                     @"Cannot read your selection. The original file was preserved.");
@@ -590,7 +590,7 @@ int main(int argc, const char *argv[]) {
                 NSArray *r = currentRows();
                 printf("macOS 27.3: %s\nActivity list: %s\nMenu entries: %lu\nRestore journal present: %s\n",
                        supported() ? "yes" : "no", apps ? "available" : "unavailable",
-                       (unsigned long)r.count / 2, loadState(@"originale.plist") ? "yes" : "no");
+                       (unsigned long)r.count / 2, loadState(@"restore.plist") ? "yes" : "no");
                 closeScopes();
                 return supported() && apps ? 0 : 2;
             } @catch (NSException *e) {

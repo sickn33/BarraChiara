@@ -3,7 +3,7 @@ import plistlib
 from pathlib import Path
 import tempfile, os, subprocess
 subprocess.run(['clang','-DBAR_TEST','-Isrc','-Itests','-DBAR_PANEL','-fobjc-arc','-Os','-framework','AppKit','-framework','ServiceManagement','-framework','CoreGraphics','src/Storage.m','src/Policy.m','src/Main.m','-o','build/Panel'],check=True)
-with tempfile.TemporaryDirectory(prefix='BarraProva.',dir=os.environ['TMPDIR']) as d:
+with tempfile.TemporaryDirectory(prefix='BarraChiaraTest.',dir=os.environ['TMPDIR']) as d:
     env={**os.environ,'BAR_TEST_HOME':d}
     for cmd in [['build/storage','init'],['build/Panel'],['build/storage','verify']]:
         r=subprocess.run(cmd,env=env,capture_output=True,timeout=18)

@@ -22,3 +22,5 @@ jobs:
           clang -Wall -Wextra -Werror -fobjc-arc -fsyntax-only src/*.m scripts/icon.m
       - name: Test policy and isolated CFPreferences domains
         run: ./tests/run.sh
+      - name: Check documentation and release links
+        run: python3 tests/docs.py

@@ -1,33 +1,53 @@
 ![BarraChiara, a native menu bar utility for macOS](brand/banner.png)
 
-# BarraChiara for macOS
+# BarraChiara — Hide the white macOS menu bar icon
 
-**Hide the white System & App Protection Override indicator for apps you choose.** BarraChiara is a small, open-source Mac utility for the icon that remains after you turn off an app’s blue Live Activity. When another app starts using the feature, BarraChiara attempts to restore your original menu bar setting.
+**How do I remove the pointer and stacked windows icon on macOS 27.3?** If the blue pill turns into a white icon after you turn off Live Activities, you are seeing the **System & App Protection Override** indicator. [BarraChiara](https://sickn33.github.io/BarraChiara/) hides that white icon for the apps you select and requests the original setting when another app becomes active.
 
-[Install the beta](#install-the-beta) · [Italiano](docs/it.md) · [How it works](docs/design.md) · [Release notes](CHANGELOG.md)
+Choose BarraChiara if you want to keep control of each app’s Live Activities in System Settings. It matches both the bundle ID and team ID reported by macOS, starts with an empty selection and does not request Accessibility control or Full Disk Access.
+
+[Install the beta](#install-the-beta) · [Identify the icon](https://sickn33.github.io/BarraChiara/#identify) · [Compare tools](#barrachiara-vs-disbar-vs-nolive) · [How it works](docs/design.md) · [Release notes](CHANGELOG.md)
 
 > **Public beta · Apple silicon · macOS 27.3.x**
 > Hiding the indicator removes a visual reminder that an app may be controlling your Mac. Choose only apps you trust. macOS can report activity late. Keep the indicator visible if you rely on it for safety.
+
+## Why is there a blue pill with a number on my Mac?
+
+A pointer over stacked windows, sometimes with a number such as **2**, can appear while apps use System & App Protection Override. Check the apps macOS lists before changing anything. An unexpected app deserves a permissions review. A microphone dot, camera dot or Now Playing icon is a different indicator.
+
+**Blue pill** — In System Settings → Privacy & Security → System & App Protection Override, open the info panel for each app you recognize and turn off Live Activities if you want to dismiss the blue item.
+
+**White icon still there** — Use BarraChiara to hide the fallback only while every reported active app matches your selection. Reopen it and choose **Restore and Quit** to undo its change.
 
 ## What changes in the menu bar?
 
 | What macOS reports | What BarraChiara does |
 | --- | --- |
 | Only selected apps are active and their Live Activities are off | Hides the white fallback icon |
-| A new app joins, even briefly | Requests the original indicator setting |
+| macOS reports a new, unselected app | Requests the original indicator setting |
 | An app changes team, lacks an eligible ID or still has Live Activities on | Leaves the original setting in place or restores it |
 | No activity or unreadable activity data | Attempts to restore the previous setting |
 
 The utility starts with **nothing selected**. It discovers eligible apps on your Mac. It never grants control of your Mac, switches off blue Live Activities or changes camera and microphone settings.
 
+## BarraChiara vs Disbar vs NoLive
+
+| If your priority is… | Consider | What to know |
+| --- | --- | --- |
+| Hiding just the white icon for selected apps while keeping your existing Live Activities settings | **BarraChiara** | Native selection panel, local build, Apple silicon on 27.3.x. Reads the Live Activities list without writing it. |
+| A ready-made Mac download with controls for both the pill and the fallback | [Disbar](https://github.com/stuible/disbar#features) | Also has trusted apps. Offers a DMG and three indicator modes. |
+| Managing both indicators from Terminal | [NoLive](https://github.com/syscl/NoLive#install) | Includes command-line controls for the Live Activity opt-out list and the menu bar entry. |
+
+Compared on December 21, 2026 using the linked project documentation. [BarraChiara’s decision logic](src/Policy.m) and [preference access](src/Storage.m) are open for review. Avoid running multiple utilities that change the same setting.
+
 ## Install the beta
 
 Use an Apple silicon Mac running macOS 27.3.x with Apple's current Command Line Tools or Xcode. If needed, run `xcode-select --install` first and wait for setup to finish.
 
-[Download the beta source ZIP](https://github.com/sickn33/BarraChiara/releases/tag/v0.4.0-beta.1), extract it, open Terminal in the extracted folder and run `./install.sh`. Alternatively, use Git.
+[Download the beta source ZIP](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2.zip), extract it, open Terminal in the extracted folder and run `./install.sh`. Alternatively, use Git.
 
 ```sh
-git clone --depth 1 --branch v0.4.0-beta.1 https://github.com/sickn33/BarraChiara.git
+git clone --depth 1 --branch v0.4.0-beta.2 https://github.com/sickn33/BarraChiara.git
 cd BarraChiara
 ./install.sh
 open "$HOME/Applications/BarraChiara.app"
@@ -56,9 +76,11 @@ BarraChiara only manages the white fallback icon. Check Live Activities for each
 
 The list comes from current macOS activity. Trigger the activity, close the panel and reopen it. The beta accepts a dotted bundle identifier and a ten-character team identifier. Path-only tools and apps with missing identifiers are excluded. If an app changes developer teams, review its new identity before selecting it again.
 
-### Does it need to keep running?
+### Can I remove the icon permanently with one Terminal command?
 
-Yes. One background process watches for changes and checks periodically. It adds no Dock or menu bar icon. **Open at login** uses the [macOS login item service](https://developer.apple.com/documentation/servicemanagement/smappservice/mainapp) and starts off unchecked.
+BarraChiara needs a background process to notice when a different app becomes active. Its installer runs in Terminal, but a one-time preference change cannot make that decision for each new app. For automatic startup, enable **Open at login**.
+
+The process watches for changes and checks periodically. It adds no Dock or menu bar icon. **Open at login** uses the [macOS login item service](https://developer.apple.com/documentation/servicemanagement/smappservice/mainapp) and starts off unchecked.
 
 ### Does it collect data?
 

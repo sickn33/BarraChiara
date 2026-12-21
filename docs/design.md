@@ -13,7 +13,7 @@ The 0.4 beta targets macOS 27.3.x on Apple silicon. The system preference format
 
 macOS may request the Control Center container’s **Preferences** directory and the **com.apple.universalaccess.plist** file. The app needs write access to the first and reads the second. It does not need Full Disk Access. Cancel if the prompt points elsewhere.
 
-Local state lives under `~/Library/Application Support/io.github.sickn33.BarraChiara/`. The directory holds `scelta.plist` (selected identities and login choice), optional access bookmarks, a lock file and `originale.plist` while a change needs to be reversible. A damaged selection file may be preserved separately for recovery. No activity history is stored by the app.
+Local state lives under `~/Library/Application Support/io.github.sickn33.BarraChiara/`. The directory holds `selection.plist` (selected identities and login choice), optional access bookmarks, a lock file and `restore.plist` while a change needs to be reversible. A damaged selection file may be preserved separately for recovery. No activity history is stored by the app.
 
 If the process crashes, the last menu setting can persist. Reopen the same build. If it starts silently, open it again, restore access if prompted and choose **Restore and Quit**. Keep the journal until restoration succeeds. An unreadable journal requires manual review. Avoid deleting preferences, disabling system protections or resetting all Control Center settings.
 

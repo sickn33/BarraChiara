@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile, os, plistlib, subprocess, time, signal, resource, json, statistics, ctypes
 from contextlib import contextmanager
-binary=Path("build/BarraProva").resolve()
+binary=Path("build/BarraChiaraTest").resolve()
 assert b"BAR_TEST_HOME" in binary.read_bytes()
 def wait_until(fn):
     start=time.monotonic()
@@ -10,13 +10,13 @@ def wait_until(fn):
         if time.monotonic()-start>23: raise RuntimeError((fn.__name__,str(read()),str(log.exists()),p.poll()))
         time.sleep(0.1)
     return round(time.monotonic()-start,3)
-with tempfile.TemporaryDirectory(prefix="BarraProva.",dir=os.environ['TMPDIR']) as d:
+with tempfile.TemporaryDirectory(prefix="BarraChiaraTest.",dir=os.environ['TMPDIR']) as d:
     env={**os.environ,"BAR_TEST_HOME":d}
     def storage(arg):subprocess.run(["build/storage",arg],check=True,env=env,stdout=subprocess.DEVNULL)
     storage("init")
-    cc=Path(d)/'test-menu/it.test.barra.plist'
+    cc=Path(d)/'test-menu/org.example.menu.plist'
     ua=Path(d)/'Library/Preferences/com.apple.universalaccess.plist'
-    log=Path(d)/'Library/Application Support/io.github.sickn33.BarraChiara/originale.plist'
+    log=Path(d)/'Library/Application Support/io.github.sickn33.BarraChiara/restore.plist'
     def read():return plistlib.loads(cc.read_bytes())
     original=read()
     def hidden():

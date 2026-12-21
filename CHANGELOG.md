@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0-beta.2 · 2026-12-21
+
+- Identify the blue pill and white fallback icon with a visual guide and a comparison of three tools.
+- Use English throughout the public documentation, test output and new state files.
+- Migrate previous file names under a session lock. If recovery records conflict, preserve both and stop.
+
 ## 0.4.0-beta.1 · 2026-12-21
 
 First public source beta for macOS 27.3.x on Apple silicon.

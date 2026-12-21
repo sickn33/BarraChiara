@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to hide the white menu bar icon on macOS 27.3 | BarraChiara</title>
+<meta name="description" content="Turn off the blue Protection Override Live Activity, then hide the white pointer icon for selected Mac apps with BarraChiara. Compare Disbar and NoLive.">
+<link rel="canonical" href="https://sickn33.github.io/BarraChiara/">
+<link rel="icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sickn33.github.io/BarraChiara/">
+<meta property="og:title" content="BarraChiara — Hide the white macOS menu bar icon">
+<meta property="og:description" content="A native Mac utility for the icon that remains after you turn off Live Activities. Choose your apps and keep the original setting for others.">
+<meta property="og:image" content="https://sickn33.github.io/BarraChiara/social.jpg">
+<meta property="og:image:alt" content="BarraChiara on a deep blue and orange gradient">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"BarraChiara","url":"https://sickn33.github.io/BarraChiara/","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 27.3.x","processorRequirements":"Apple silicon","softwareVersion":"0.4.0-beta.2","license":"https://www.gnu.org/licenses/gpl-3.0.html","isAccessibleForFree":true,"description":"Hide the white System & App Protection Override menu bar icon for selected Mac apps after turning off their Live Activities.","downloadUrl":"https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2.zip","image":"https://sickn33.github.io/BarraChiara/social.jpg","screenshot":"https://sickn33.github.io/BarraChiara/panel.png","sameAs":"https://github.com/sickn33/BarraChiara","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+</script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><symbol id="pointer" viewBox="0 0 32 32"><g fill="currentColor"><path d="M2 8 15 2l13 6-13 6zM2 12l11 5v4L2 16zm0 7 11 5v4L2 23zm25-7-6 3 4 2 2-1zM16 15l14 7-6 1 4 6-3 2-4-7-4 5z"/></g></symbol></svg>
+<header><nav><a class="brand" href="./"><img src="icon.png" alt="" width="50" height="50">BarraChiara</a>
+<div><a href="#compare">Compare</a><a href="https://github.com/sickn33/BarraChiara">GitHub ↗</a></div></nav></header>
+<main>
+<section class="hero" id="identify">
+<div><small>MACOS 27.3.X &nbsp; / &nbsp; APPLE SILICON</small>
+<h1>Hide the white <br>menu bar icon.</h1>
+<p>Still seeing a pointer over stacked windows after turning off Live Activities? <strong>BarraChiara</strong> hides the white System &amp; App Protection Override icon for apps you choose.</p>
+<a class="primary" href="#install">Install the beta <span>↓</span></a>
+<p class="fine">Free and open source · Built locally on your Mac</p></div>
+<figure>
+<div class="demo">
+<div class="bar"><span>Finder</span><div><span class="pill"><svg aria-hidden="true"><use href="#pointer"/></svg>2</span><i></i>9:41</div></div>
+<p>Blue pill with a number</p>
+<div class="bar"><span>Finder</span><div><svg aria-hidden="true"><use href="#pointer"/></svg><i></i>9:41</div></div>
+<p>Live Activities off</p>
+<div class="bar"><span>Finder</span><div><i></i>9:41</div></div>
+<p>Only selected apps active</p>
+</div><figcaption>Illustrated menu bar states</figcaption></figure>
+</section>
+<section class="steps" id="install">
+<div><small>SETUP &nbsp; / &nbsp; 0.4.0 BETA 2</small>
+<h2>How do I remove the blue pill and the white icon?</h2>
+<ol>
+<li><strong>Check the apps using your Mac.</strong> In System Settings → Privacy &amp; Security → System &amp; App Protection Override, open the info panel for each app you recognize. Turn off Live Activities to dismiss its blue pill. A white icon can remain.</li>
+<li><strong>Install BarraChiara.</strong> <a href="https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2.zip">Download the source ZIP</a>, extract it and open Terminal in the extracted folder. Run <code>./install.sh</code> with Apple’s Command Line Tools installed. The beta builds locally and has no Apple notarization.</li>
+<li><strong>Choose your apps.</strong> Open BarraChiara from your user Applications folder while the app is active. Check its bundle ID and team ID, select it and click <b>Enable</b>. Open at login is optional. No apps are preselected.</li>
+</ol></div>
+<figure><img src="panel.png" alt="The native BarraChiara panel with two example apps selected and Open at login off" width="800" height="828"><figcaption>Example apps shown in the native Mac panel</figcaption></figure>
+</section>
+<aside><strong>Keep the indicator if you rely on it.</strong> Hiding it removes a visual reminder that another app may be controlling your Mac. When macOS reports an unselected app, BarraChiara requests your original setting. System reports can lag and the setting can persist after a crash. <a href="https://github.com/sickn33/BarraChiara/blob/main/docs/design.md#storage-and-recovery">Recovery steps</a></aside>
+<section id="compare"><small>CHOOSING A UTILITY</small><h2>BarraChiara, Disbar or NoLive?</h2>
+<p>Select one utility at a time. These tools can change the same menu bar setting.</p>
+<dl>
+<dt><a href="https://github.com/sickn33/BarraChiara">BarraChiara ↗</a></dt><dd>For the white fallback icon only. Choose apps in a native panel. BarraChiara reads the Live Activities list and leaves your choices there unchanged. Requires a local build on Apple silicon and macOS 27.3.x.</dd>
+<dt><a href="https://github.com/stuible/disbar">Disbar ↗</a></dt><dd>For a ready-made DMG and controls for both indicators. Disbar offers trusted apps and a choice of Live Activity, small menu bar icon or neither.</dd>
+<dt><a href="https://github.com/syscl/NoLive">NoLive ↗</a></dt><dd>For Terminal users who want one command-line utility to manage both Live Activities and the white fallback icon.</dd>
+</dl><p class="fine">Based on each project’s documentation, reviewed December 21, 2026.</p></section>
+<section id="questions"><small>COMMON QUESTIONS</small>
+<h2>What happens next?</h2>
+<h3>Can I do this once in Terminal?</h3>
+<p>Per-app behavior requires responding to changes. BarraChiara runs one background process without adding its own menu bar icon. Enable Open at login if you want it to start after signing in.</p>
+<h3>Does BarraChiara need Full Disk Access or Accessibility control?</h3>
+<p>No. It may ask for the Control Center preferences folder and the activity preferences file. It writes the menu setting and its own local state. No analytics or network client is included. <a href="https://github.com/sickn33/BarraChiara/blob/main/src/Storage.m">Inspect preference access</a>.</p>
+<h3>Why does the icon come back?</h3>
+<p>Every reported active app must be selected and have Live Activities off. A changed team ID, a missing identifier or unreliable data triggers an attempt to restore the previous setting. The blue pill may linger for over a minute.</p>
+<h3>How do I undo it?</h3>
+<p>Reopen the running app and choose <strong>Restore and Quit</strong>. Wait for restoration to succeed before deleting the app. This also removes the login item.</p></section>
+</main>
+<footer><span>BarraChiara · GPL-3.0-only</span><a href="https://github.com/sickn33/BarraChiara/releases/tag/v0.4.0-beta.2">Release notes ↗</a><a href="https://github.com/sickn33/BarraChiara#credits-and-license">Credits ↗</a></footer>
+</body></html>

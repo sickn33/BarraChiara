@@ -1,4 +1,4 @@
-// Accesso mirato alle preferenze. Non modifica Privacy e sicurezza o l'elenco Live Activities.
+// Scoped preference access. The app leaves privacy permissions and Live Activities untouched.
 #import "Storage.h"
 #import <AppKit/AppKit.h>
 #import <sys/file.h>
@@ -8,7 +8,7 @@ static NSString *homePath(void) {
 #ifdef BAR_TEST
     NSString *p = NSProcessInfo.processInfo.environment[@"BAR_TEST_HOME"];
     require(
-        [p.lastPathComponent hasPrefix:@"BarraProva."] &&
+        [p.lastPathComponent hasPrefix:@"BarraChiaraTest."] &&
             [p.stringByDeletingLastPathComponent isEqual:NSTemporaryDirectory().stringByStandardizingPath],
         @"Invalid test directory.");
     return p;
@@ -17,7 +17,7 @@ static NSString *homePath(void) {
 #endif
 }
 static NSString *const tracked = @"trackedApplications";
-static NSString *const journal = @"originale.plist";
+static NSString *const journal = @"restore.plist";
 static NSMutableArray<NSURL *> *scopes;
 NSString *base(void) {
     return [homePath()
@@ -38,6 +38,33 @@ static void ensureFolder(void) {
                 !(s.st_mode & 0077),
             @"Your state directory must be private.");
 }
+// Exact legacy disk keys from beta 1. Only the lock owner may migrate them.
+// Never merge or overwrite two recovery records.
+static void migrateLegacyState(void) {
+    NSDictionary *names = @{
+        @"originale.plist" : @"restore.plist",
+        @"scelta.plist" : @"selection.plist",
+        @"attivita.plist" : @"activity.plist"
+    };
+    NSMutableArray *pending = [NSMutableArray array];
+    for (NSString *old in names) {
+        struct stat st;
+        if (lstat(statePath(old).fileSystemRepresentation, &st)) {
+            require(errno == ENOENT, @"Cannot inspect a previous state file.");
+            continue;
+        }
+        require(S_ISREG(st.st_mode) && st.st_uid == getuid(), @"Invalid previous state file.");
+        require(lstat(statePath(names[old]).fileSystemRepresentation, &st) && errno == ENOENT,
+                @"Two state files conflict. Keep both and review them before retrying.");
+        [pending addObject:old];
+    }
+    // Move without decoding. A damaged selection must not block recovery of the menu setting.
+    for (NSString *old in pending) {
+        NSString *next = names[old];
+        require([NSFileManager.defaultManager moveItemAtPath:statePath(old) toPath:statePath(next) error:nil],
+                @"Could not migrate the previous beta's state. Keep the original files.");
+    }
+}
 int exclusive(void) {
     ensureFolder();
     int fd = open(statePath(@"session.lock").fileSystemRepresentation,
@@ -46,6 +73,12 @@ int exclusive(void) {
     if (flock(fd, LOCK_EX | LOCK_NB)) {
         close(fd);
         return -1;
+    }
+    @try {
+        migrateLegacyState();
+    } @catch (NSException *error) {
+        close(fd);
+        @throw;
     }
     return fd;
 }
@@ -79,7 +112,7 @@ NSString *ccFolder(void) {
 }
 static NSString *ccDomain(void) {
 #ifdef BAR_TEST
-    return [ccFolder() stringByAppendingPathComponent:@"it.test.barra"];
+    return [ccFolder() stringByAppendingPathComponent:@"org.example.menu"];
 #else
     return [ccFolder() stringByAppendingPathComponent:@"group.com.apple.controlcenter"];
 #endif
@@ -164,7 +197,7 @@ static BOOL available(BOOL cc) {
 }
 static void permit(BOOL cc, BOOL interactive) {
     NSString *p = cc ? ccFolder() : uaFile();
-    NSString *file = cc ? @"menu.plist" : @"attivita.plist";
+    NSString *file = cc ? @"menu.plist" : @"activity.plist";
     NSData *mark = nil;
     @try {
         mark = loadState(file)[@"data"];
