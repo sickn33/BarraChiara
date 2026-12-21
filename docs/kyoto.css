@@ -35,7 +35,7 @@ small{font-size:12px;letter-spacing:1.7px;font-weight:700;color:var(--peach)}
 h1,h2,h3,p,figure,dd{margin:0}
 h1,h2{font-weight:570;letter-spacing:-.047em;line-height:1.08;text-wrap:balance;margin:20px 0 25px}
 h1{font-size:min(5.82vw,72px);line-height:1.01}
-h1 em,#demo em{font:italic 440 1.13em/1 "EB Garamond",Georgia,serif;letter-spacing:-.038em;color:#ffc49a}
+h1 em,#demo em,#install em{font:italic 440 1.13em/1 "EB Garamond",Georgia,serif;letter-spacing:-.038em;color:#ffc49a}
 h2{font-size:clamp(36px,4vw,52px)}
 h3{margin:32px 0 6px;font-size:22px;letter-spacing:-.025em;font-weight:600}
 p,li,dd,aside{color:#d0ddee;max-width:76ch}
@@ -104,4 +104,19 @@ details p{margin-top:10px}
   #demo h2{font-size:clamp(27px,7vw,34px)}
   video{border-radius:12px}
   .movie-links{flex-wrap:wrap}
+}
+
+#install p{max-width:85ch}
+.recommended{color:var(--peach);font-size:15px;letter-spacing:0;margin-left:10px;font-weight:500}
+.command{display:flex;align-items:center;gap:16px;background:#102345;border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin-top:18px}
+.command code{flex:1;background:none;min-width:0;overflow-wrap:anywhere;user-select:all;line-height:1.75;font-size:15px;padding:0}
+.command button{font:600 16px "Uncut Sans",sans-serif;color:var(--paper);background:var(--blue);border:1px solid var(--line);border-radius:9px;padding:11px 20px;cursor:pointer}
+.command button:is(:hover,:focus-visible){outline:2px solid var(--peach)}
+.alternatives{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+.alternatives p{margin-bottom:12px}
+.alternatives div>a{color:var(--peach);font-weight:550}
+@media(max-width:780px){
+  .alternatives{grid-template-columns:1fr;gap:0}
+  .command{flex-direction:column;align-items:stretch;padding:16px}
+  .command code{font-size:14px}
 }

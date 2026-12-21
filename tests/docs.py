@@ -1,4 +1,5 @@
 """Check the English landing page, release links, product metadata and local assets."""
+from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -61,4 +62,17 @@ readme = Path('README.md').read_text()
 assert product['url'] + '#demo' in readme and 'demo' in ids
 assert movie['contentUrl'] in readme
 assert re.search(r'^https://github.com/user-attachments/assets/[0-9a-f-]+$', readme, re.M)
+version = product['softwareVersion']
+release = f"https://github.com/sickn33/BarraChiara/releases/download/v{version}/"
+archive = release + f"BarraChiara-{version}.zip"
+dmg = release + f"BarraChiara-{version}-arm64.dmg"
+assert product['downloadUrl'] == dmg and product['installUrl'] == product['url'] + '#install'
+for url in (archive, dmg, dmg + '.sha256', release + 'SHA256SUMS'):
+    assert url in readme and any(a.get('href') == url for _, a in page.tags), url
+formula = Path('Formula/barrachiara.rb').read_text()
+assert f'url "{archive}"' in formula and f'version "{version}"' in formula
+assert re.search(r'sha256 "[0-9a-f]{64}"', formula)
+command = unescape(re.search(r'<code id="brew-command">([^<]+)</code>', source)[1])
+assert command in readme and command.endswith('&& barrachiara-install')
+assert 'Gatekeeper' in source and 'Gatekeeper' in readme
 print('Documentation checks passed')

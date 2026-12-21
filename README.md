@@ -40,7 +40,7 @@ The utility starts with **nothing selected**. It discovers eligible apps on your
 
 | If your priority is… | Consider | What to know |
 | --- | --- | --- |
-| Hiding just the white icon for selected apps while keeping your existing Live Activities settings | **BarraChiara** | Native selection panel, local build, Apple silicon on 27.3.x. Reads the Live Activities list without writing it. |
+| Hiding just the white icon for selected apps while keeping your existing Live Activities settings | **BarraChiara** | Native selection panel, Homebrew, DMG or source ZIP for Apple silicon on 27.3.x. Reads the Live Activities list without writing it. |
 | A ready-made Mac download with controls for both the pill and the fallback | [Disbar](https://github.com/stuible/disbar#features) | Also has trusted apps. Offers a DMG and three indicator modes. |
 | Managing both indicators from Terminal | [NoLive](https://github.com/syscl/NoLive#install) | Includes command-line controls for the Live Activity opt-out list and the menu bar entry. |
 
@@ -48,18 +48,31 @@ Compared on December 21, 2026 using the linked project documentation. [BarraChia
 
 ## Install the beta
 
-Use an Apple silicon Mac running macOS 27.3.x with Apple's current Command Line Tools or Xcode. If needed, run `xcode-select --install` first and wait for setup to finish.
+Use **Apple silicon and macOS 27.3.x**. Choose one method. This beta is signed ad hoc and **has no Apple notarization**. If you have an earlier copy, [restore and remove it first](https://github.com/sickn33/BarraChiara#how-do-i-uninstall-or-upgrade).
 
-[Download the beta source ZIP](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2.zip), extract it, open Terminal in the extracted folder and run `./install.sh`. Alternatively, use Git.
+### Homebrew · recommended
+
+With Homebrew and Apple’s Command Line Tools installed, paste this line into Terminal. The [formula](https://github.com/sickn33/BarraChiara/blob/main/Formula/barrachiara.rb) checks the source ZIP’s SHA-256, compiles locally and provides a helper that copies the app to `~/Applications`. It refuses to overwrite an existing copy.
 
 ```sh
-git clone --depth 1 --branch v0.4.0-beta.2 https://github.com/sickn33/BarraChiara.git
-cd BarraChiara
-./install.sh
-open "$HOME/Applications/BarraChiara.app"
+brew tap sickn33/barrachiara https://github.com/sickn33/BarraChiara.git && brew install sickn33/barrachiara/barrachiara && barrachiara-install
 ```
 
-The installer builds locally, signs the app ad hoc and copies it into your own Applications folder. It refuses to overwrite an existing copy. No administrator password or package manager is required. This beta ships as source and has no Apple notarization. [Apple’s guide to opening apps](https://support.apple.com/en-us/102445).
+Open `~/Applications/BarraChiara.app` and choose your apps.
+
+### DMG · prebuilt
+
+**Gatekeeper can block this download.** The app has no Developer ID signature. If macOS blocks it, use a local build or consult [Apple’s guidance](https://support.apple.com/en-us/102445).
+
+[Download the Apple silicon DMG](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2-arm64.dmg) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2-arm64.dmg.sha256)
+
+Open the disk image, drag **BarraChiara** to **Applications**, eject the image and open the installed copy. No compiler is needed.
+
+### Source ZIP · without Homebrew
+
+[Download the source ZIP](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2.zip) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/SHA256SUMS)
+
+Extract the ZIP and open Terminal in its folder. With Apple’s Command Line Tools or Xcode installed, run `./install.sh` and open `~/Applications/BarraChiara.app`. The installer builds locally and refuses to overwrite an existing copy.
 
 ## Choose your apps
 
@@ -68,7 +81,7 @@ The installer builds locally, signs the app ad hoc and copies it into your own A
 1. Use the app that triggers the indicator. In **System Settings → Privacy & Security → System & App Protection Override**, open its info panel and switch off **Live Activities** if you want to hide the blue item.
 2. Open **BarraChiara** while the app is active. Check its bundle ID and team ID. The image shows two fictional examples.
 3. Select the apps you recognize, optionally check **Open at login**, then click **Enable**. If prompted, select only the file or folder named in the dialog.
-4. Reopen BarraChiara from Finder or Spotlight to change your selection. Opening its panel temporarily restores the original setting.
+4. Reopen the installed copy of BarraChiara from Finder or Spotlight to change your selection. Opening its panel temporarily restores the original setting.
 
 <br clear="right">
 
@@ -84,7 +97,7 @@ The list comes from current macOS activity. Trigger the activity, close the pane
 
 ### Can I remove the icon permanently with one Terminal command?
 
-BarraChiara needs a background process to notice when a different app becomes active. Its installer runs in Terminal, but a one-time preference change cannot make that decision for each new app. For automatic startup, enable **Open at login**.
+BarraChiara needs a background process to notice when a different app becomes active. A one-time preference change cannot make that decision for each new app. For automatic startup, enable **Open at login**.
 
 The process watches for changes and checks periodically. It adds no Dock or menu bar icon. **Open at login** uses the [macOS login item service](https://developer.apple.com/documentation/servicemanagement/smappservice/mainapp) and starts off unchecked.
 
@@ -94,7 +107,9 @@ The app has no analytics, update service or network client. It keeps selected id
 
 ### How do I uninstall or upgrade?
 
-Reopen the running app and choose **Restore and Quit**. This clears your selection, removes its login item and restores the original menu setting. If a restore fails, keep the app and recovery files and [follow the recovery steps](docs/design.md#storage-and-recovery). After a successful restore, move the app to Trash. For an upgrade, install the new version and select your apps again.
+Reopen the running app and choose **Restore and Quit**. This clears your selection, removes its login item and restores the original menu setting. If a restore fails, keep the app and recovery files and [follow the recovery steps](docs/design.md#storage-and-recovery). After a successful restore, move the app to Trash. Check both `/Applications` and `~/Applications` before switching methods. For an upgrade, install the new version and select your apps again.
+
+If you used Homebrew, remove its build with `brew uninstall sickn33/barrachiara/barrachiara` after removing the installed app. To upgrade instead, run `brew update && brew upgrade sickn33/barrachiara/barrachiara && barrachiara-install` after restoring and removing the previous copy. Homebrew manages the build separately from the copy in your Applications folder.
 
 ## Development
 
