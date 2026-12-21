@@ -46,4 +46,19 @@ for tag, attrs in page.tags:
         if attrs.get('as') == 'font':
             assert asset.read_bytes()[:4] == b'wOF2', ref
             assert local.path in Path('docs/kyoto.css').read_text(), ref
+movie = product['video']
+player, = [a for tag, a in page.tags if tag == 'video']
+clip, = [a for tag, a in page.tags if tag == 'source' and a.get('type') == 'video/mp4']
+captions, = [a for tag, a in page.tags if tag == 'track' and a.get('kind') == 'captions']
+assert 'controls' in player and 'autoplay' not in player
+assert player['aria-labelledby'] in ids
+assert movie['contentUrl'] == product['url'] + clip['src']
+assert movie['thumbnailUrl'] == product['url'] + player['poster']
+assert (Path('docs') / player['poster']).is_file()
+assert captions['srclang'] == 'en'
+assert (Path('docs') / captions['src']).read_text().startswith('WEBVTT')
+readme = Path('README.md').read_text()
+assert product['url'] + '#demo' in readme and 'demo' in ids
+assert movie['contentUrl'] in readme
+assert re.search(r'^https://github.com/user-attachments/assets/[0-9a-f-]+$', readme, re.M)
 print('Documentation checks passed')

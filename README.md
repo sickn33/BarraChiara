@@ -6,10 +6,16 @@
 
 Choose BarraChiara if you want to keep control of each app’s Live Activities in System Settings. It matches both the bundle ID and team ID reported by macOS, starts with an empty selection and does not request Accessibility control or Full Disk Access.
 
-[Install the beta](#install-the-beta) · [Identify the icon](https://sickn33.github.io/BarraChiara/#identify) · [Compare tools](#barrachiara-vs-disbar-vs-nolive) · [How it works](docs/design.md) · [Release notes](CHANGELOG.md)
+[Install the beta](#install-the-beta) · [Watch the demo](#watch-barrachiara-in-29-seconds) · [Identify the icon](https://sickn33.github.io/BarraChiara/#identify) · [Compare tools](#barrachiara-vs-disbar-vs-nolive) · [How it works](docs/design.md) · [Release notes](CHANGELOG.md)
 
 > **Public beta · Apple silicon · macOS 27.3.x**
 > Hiding the indicator removes a visual reminder that an app may be controlling your Mac. Choose only apps you trust. macOS can report activity late. Keep the indicator visible if you rely on it for safety.
+
+## Watch BarraChiara in 29 seconds
+
+https://github.com/user-attachments/assets/7713908a-309f-4d4b-8420-144a02e271d4
+
+[Watch with English captions](https://sickn33.github.io/BarraChiara/#demo) · [Open the MP4](https://sickn33.github.io/BarraChiara/media/BarraChiara.mp4)
 
 ## Why is there a blue pill with a number on my Mac?
 
@@ -101,3 +107,5 @@ BarraChiara adapts the menu preference format from [NoLive v26.12.21](https://gi
 The artwork draws on the *Kyoto dusk* palette in [Damir Sokolovsky’s gradient collection](https://x.com/heydamir/status/2127852614994075657/photo/4).
 
 The site serves [Uncut Sans](https://uncut.wtf/sans-serif/uncut-sans/) and [EB Garamond Italic](https://open-foundry.com/fonts/eb-garamond) locally. Both use the SIL Open Font License 1.1. See the [Uncut Sans](docs/fonts/UncutSans-OFL.txt) and [EB Garamond](docs/fonts/EBGaramond-OFL.txt) notices.
+
+The demo features a new arrangement of Erik Satie’s *Gymnopédie No. 1*. [Salamander Grand Piano V3](https://tonejs.github.io/audio/salamander/) samples by Alexander Holm ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)) were trimmed, retuned, filtered and blended with synthesized tones.
