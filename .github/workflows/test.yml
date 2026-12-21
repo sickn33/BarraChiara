@@ -16,7 +16,7 @@ jobs:
       - name: Validate metadata and scripts
         run: |
           plutil -lint Info.plist
-          for script in build.sh install.sh tests/*.sh; do bash -n "$script"; done
+          for script in build.sh install.sh packaging/*.sh tests/*.sh; do bash -n "$script"; done
       - name: Compile the production sources without starting the app
         run: |
           clang -Wall -Wextra -Werror -fobjc-arc -fsyntax-only src/*.m scripts/icon.m
