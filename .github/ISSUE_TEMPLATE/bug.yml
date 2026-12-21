@@ -1,0 +1,31 @@
+name: Report a bug
+description: Help reproduce a menu bar, setup or restore problem
+body:
+  - type: markdown
+    attributes:
+      value: Please omit personal paths, full preference files, screenshots of other apps and private identifiers. For sensitive reports see SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: macOS version, chip and BarraChiara version
+      placeholder: macOS 27.3, Apple silicon, 0.4.0 beta 1
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Where did this happen?
+      options:
+        - Build or installation
+        - Choosing apps
+        - White indicator
+        - Blue Live Activity
+        - Login or wake
+        - Restore and Quit
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened and what did you expect?
+      description: Include steps, whether Live Activities were on, and whether another menu utility was active.
+    validations:
+      required: true

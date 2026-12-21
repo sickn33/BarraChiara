@@ -1,0 +1,5 @@
+BasedOnStyle: LLVM
+ColumnLimit: 110
+IndentWidth: 4
+ObjCBlockIndentWidth: 4
+PointerAlignment: Right

@@ -1,0 +1,6 @@
+build/
+dist/
+.DS_Store
+prove/
+*.plist.bak
+__pycache__/
