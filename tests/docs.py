@@ -1,6 +1,7 @@
 """Check the English landing page, release links, product metadata and local assets."""
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlsplit
 import json
 import re
 import xml.etree.ElementTree as ET
@@ -36,5 +37,13 @@ for tag, attrs in page.tags:
     if ref.startswith('#'):
         assert ref[1:] in ids, ref
     else:
-        assert (Path('docs') / ref).exists(), ref
+        local = urlsplit(ref)
+        assert not local.scheme and not local.netloc and local.path, ref
+        asset = Path('docs') / local.path
+        if local.path.endswith("/"):
+            asset = asset / "index.html"
+        assert asset.is_file(), ref
+        if attrs.get('as') == 'font':
+            assert asset.read_bytes()[:4] == b'wOF2', ref
+            assert local.path in Path('docs/kyoto.css').read_text(), ref
 print('Documentation checks passed')
