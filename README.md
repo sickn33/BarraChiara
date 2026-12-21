@@ -99,3 +99,5 @@ Built with Objective-C, AppKit and ServiceManagement. Run `./build.sh` to build 
 BarraChiara adapts the menu preference format from [NoLive v26.12.21](https://github.com/syscl/NoLive/releases/tag/v26.12.21) by **syscl and NoLive contributors**. This independent project adds an opt-in app selection policy, native settings panel and restore journal. Distributed under [GPL-3.0-only](LICENSE). Keep the original [NOTICE](NOTICE) with redistributions.
 
 The artwork draws on the *Kyoto dusk* palette in [Damir Sokolovsky’s gradient collection](https://x.com/heydamir/status/2127852614994075657/photo/4).
+
+The site serves [Uncut Sans](https://uncut.wtf/sans-serif/uncut-sans/) and [EB Garamond Italic](https://open-foundry.com/fonts/eb-garamond) locally. Both use the SIL Open Font License 1.1. See the [Uncut Sans](docs/fonts/UncutSans-OFL.txt) and [EB Garamond](docs/fonts/EBGaramond-OFL.txt) notices.
