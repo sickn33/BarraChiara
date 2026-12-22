@@ -3,7 +3,7 @@ class Barrachiara < Formula
   homepage "https://sickn33.github.io/BarraChiara/"
   url "https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3.zip"
   version "0.4.0-beta.3"
-  sha256 "b5b1f16bbef895b571d2efd2bd303c7246b0bafcb13f76713411a7f0d32cac79"
+  sha256 "08874e9c80abf5aba93b2ebcff0d8a0c2a0e77fd9d3e55f7c6b45133fefcfeec"
   license "GPL-3.0-only"
 
   depends_on arch: :arm64

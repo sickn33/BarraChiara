@@ -76,3 +76,5 @@ command = unescape(re.search(r'<code id="brew-command">([^<]+)</code>', source)[
 assert command in readme and command.endswith('&& barrachiara-install')
 assert 'Gatekeeper' in source and 'Gatekeeper' in readme
 print('Documentation checks passed')
+base_version, beta = version.split("-beta.")
+assert f"{base_version} BETA {beta}" in source and f"beta {beta}</em>" in source
