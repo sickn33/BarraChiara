@@ -1,6 +1,9 @@
 #import <Foundation/Foundation.h>
 
 extern NSString *const Agent;
+// Only used in memory. Persist the mode separately from bundle identities.
+extern NSString *const FollowSystem;
+NSArray *savedChoice(NSDictionary *prefs);
 BOOL validIdentity(id token);
 NSArray<NSString *> *candidates(NSArray *apps, NSArray *saved);
 

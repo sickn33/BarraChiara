@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 import json
 import re
+import struct
 import xml.etree.ElementTree as ET
 
 class Page(HTMLParser):
@@ -75,6 +76,9 @@ assert re.search(r'sha256 "[0-9a-f]{64}"', formula)
 command = unescape(re.search(r'<code id="brew-command">([^<]+)</code>', source)[1])
 assert command in readme and command.endswith('&& barrachiara-install')
 assert 'Gatekeeper' in source and 'Gatekeeper' in readme
-print('Documentation checks passed')
 base_version, beta = version.split("-beta.")
 assert f"{base_version} BETA {beta}" in source and f"beta {beta}</em>" in source
+assert 'Follow macOS Live Activities' in source and 'Follow macOS Live Activities' in readme
+panel, = [a for tag, a in page.tags if tag == 'img' and a.get('src') == 'panel.png']
+assert struct.unpack('>II', Path('docs/panel.png').read_bytes()[16:24]) == (int(panel['width']), int(panel['height']))
+print('Documentation checks passed')

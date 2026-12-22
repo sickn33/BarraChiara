@@ -37,6 +37,23 @@ int main() {
         NSArray *both = @[ Tiles, Canvas ], *ids = @[ m, c ];
         NSString *third = @"bundle:dev.test.My-App|MYTEAM1234";
         NSArray *fresh = apps(@[ fake(@"dev.test.My-App", @"MYTEAM1234") ], @[ @"dev.test.My-App" ]);
+        NSArray *automatic = @[ FollowSystem ];
+        check([savedChoice(@{@"selected":both}) isEqual:both], @"existing settings stay manual");
+        check([savedChoice(@{@"selected":@[], @"followSystem":@YES}) isEqual:automatic],
+              @"follow mode survives a restart with no manual selection");
+        check([savedChoice(@{@"selected":both, @"followSystem":@NO}) isEqual:both],
+              @"switching back restores manual preferences");
+        check(!savedChoice(@{@"selected":both, @"followSystem":@1}), @"reject a numeric mode");
+        check(!savedChoice(@{@"selected":automatic}), @"mode cannot be smuggled in as an identity");
+        check(!savedChoice(@{@"followSystem":@YES}), @"missing selection fails closed");
+        check(!reason(fresh, automatic), @"follow a new app with Live Activities off");
+        check(reason(apps(@[a,b], @[m]), automatic) != nil, @"respect an enabled Live Activity");
+        check(!reason(apps(@[a,b], ids), @[Tiles, FollowSystem]), @"include apps outside the manual list");
+        check(reason(apps(@[fake(m, @"EXAMPLE003")], ids), @[Tiles, FollowSystem]) != nil,
+              @"preserve a saved team ID in follow mode");
+        check(reason(apps(@[fake(m, @"")], ids), automatic) != nil, @"reject teamless apps in follow mode");
+        check(reason(nil, automatic) && reason(@[], automatic), @"missing and empty data restore the indicator");
+        check(reason(@[@{@"id":Tiles, @"compact":@1}], automatic) != nil, @"require an explicit boolean");
         check(!reason(fresh, @[ third ]), @"arbitrary selected app");
         check(reason(fresh, @[]) != nil, @"nothing selected by default");
         check(reason(fresh, both) != nil, @"new app is not auto-selected");
@@ -241,6 +258,10 @@ int main() {
               @"usage" : @{@"lastUsageTime" : @999}}
         ];
         NSDictionary *ua = @{@"DisplayInUseState" : encode(@{@"usage" : recent})};
+        NSDictionary *followUA = @{@"DisplayInUseState":ua[@"DisplayInUseState"],
+                                    @"APIUsageLiveActivityHiddenClients":@[m]};
+        check(lastOtherUse(followUA, automatic, 150) == 100, @"avoid retries for an opted-out app");
+        check(lastOtherUse(ua, automatic, 150) == 140, @"retry a recent Live Activity transition");
         check(lastOtherUse(ua, both, 150) == 100, @"recovery after external activity");
         check(lastOtherUse(ua, both, 195) == 0, @"expired activity does not trigger a retry");
         check(lastOtherUse(ua, @[ Canvas ], 150) == 140, @"partial selection during transition");

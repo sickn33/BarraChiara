@@ -2,7 +2,7 @@
 
 # BarraChiara — Hide the white macOS menu bar icon
 
-**How do I remove the pointer and stacked windows icon on macOS 27.3?** If the blue pill turns into a white icon after you turn off Live Activities, you are seeing the **System & App Protection Override** indicator. [BarraChiara](https://sickn33.github.io/BarraChiara/) hides that white icon for the apps you select and requests the original setting when another app becomes active.
+**How do I remove the pointer and stacked windows icon on macOS 27.3?** If the blue pill turns into a white icon after you turn off Live Activities, you are seeing the **System & App Protection Override** indicator. [BarraChiara](https://sickn33.github.io/BarraChiara/) hides that white icon for apps you choose. You can select them manually or let BarraChiara follow your macOS Live Activities settings.
 
 Choose BarraChiara if you want to keep control of each app’s Live Activities in System Settings. It matches both the bundle ID and team ID reported by macOS, starts with an empty selection and does not request Accessibility control or Full Disk Access.
 
@@ -23,15 +23,16 @@ A pointer over stacked windows, sometimes with a number such as **2**, can appea
 
 **Blue pill** — In System Settings → Privacy & Security → System & App Protection Override, open the info panel for each app you recognize and turn off Live Activities if you want to dismiss the blue item.
 
-**White icon still there** — Use BarraChiara to hide the fallback only while every reported active app matches your selection. Reopen it and choose **Restore and Quit** to undo its change.
+**White icon still there** — Use BarraChiara to hide the fallback only while every reported active app meets the conditions below. Reopen it and choose **Restore and Quit** to undo its change.
 
 ## What changes in the menu bar?
 
 | What macOS reports | What BarraChiara does |
 | --- | --- |
-| Only selected apps are active and their Live Activities are off | Hides the white fallback icon |
-| macOS reports a new, unselected app | Requests the original indicator setting |
-| An app changes team, lacks an eligible ID or still has Live Activities on | Leaves the original setting in place or restores it |
+| In manual mode, every active app is selected and has Live Activities off | Hides the white fallback icon |
+| In manual mode, a new, unselected app becomes active | Requests the original indicator setting |
+| In follow mode, every active app is eligible and has Live Activities off | Hides the white icon, including for newly eligible apps |
+| A saved app changes teams, an app lacks an eligible ID or Live Activities are on | Leaves the original setting in place or restores it |
 | No activity or unreadable activity data | Attempts to restore the previous setting |
 
 The utility starts with **nothing selected**. It discovers eligible apps on your Mac. It never grants control of your Mac, switches off blue Live Activities or changes camera and microphone settings.
@@ -64,13 +65,13 @@ Open `~/Applications/BarraChiara.app` and choose your apps.
 
 **Gatekeeper can block this download.** The app has no Developer ID signature. If macOS blocks it, use a local build or consult [Apple’s guidance](https://support.apple.com/en-us/102445).
 
-[Download the Apple silicon DMG](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3-arm64.dmg) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3-arm64.dmg.sha256)
+[Download the Apple silicon DMG](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.4/BarraChiara-0.4.0-beta.4-arm64.dmg) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.4/BarraChiara-0.4.0-beta.4-arm64.dmg.sha256)
 
 Open the disk image, drag **BarraChiara** to **Applications**, eject the image and open the installed copy. No compiler is needed.
 
 ### Source ZIP · without Homebrew
 
-[Download the source ZIP](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3.zip) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/SHA256SUMS)
+[Download the source ZIP](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.4/BarraChiara-0.4.0-beta.4.zip) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.4/SHA256SUMS)
 
 Extract the ZIP and open Terminal in its folder. With Apple’s Command Line Tools or Xcode installed, run `./install.sh` and open `~/Applications/BarraChiara.app`. The installer builds locally and refuses to overwrite an existing copy.
 
@@ -80,12 +81,16 @@ Extract the ZIP and open Terminal in its folder. With Apple’s Command Line Too
 
 1. Use the app that triggers the indicator. In **System Settings → Privacy & Security → System & App Protection Override**, open its info panel and switch off **Live Activities** if you want to hide the blue item.
 2. Open **BarraChiara** while the app is active. Check its bundle ID and team ID. The image shows two fictional examples.
-3. Select the apps you recognize, optionally check **Open at login**, then click **Enable**. If prompted, select only the file or folder named in the dialog.
+3. Select apps you trust or check **Follow macOS Live Activities** to include all eligible apps with Live Activities off. Optionally check **Open at login**, then click **Enable**. If prompted, select only the file or folder named in the dialog.
 4. Reopen the installed copy of BarraChiara from Finder or Spotlight to change your selection. Opening its panel temporarily restores the original setting.
 
 <br clear="right">
 
 ## Frequently asked questions
+
+### Can BarraChiara include new apps automatically?
+
+Yes. **Follow macOS Live Activities** is off by default. When enabled, it includes eligible apps whose Live Activities you already turned off. For each new app, turn off Live Activities in System Settings once. You can skip the second selection in BarraChiara. Turning Live Activities back on makes the app ineligible. Switch back to manual mode to use your saved list again.
 
 ### Why is the blue pill still there?
 
@@ -93,7 +98,7 @@ BarraChiara only manages the white fallback icon. Check Live Activities for each
 
 ### Why does the white icon briefly return after unlocking my Mac?
 
-macOS can take several seconds to report which apps are active. Starting with beta 3, BarraChiara waits for that list and checks it again as the menu returns. The indicator stays available if the list is missing or includes an app you have not selected. If it stays visible, reopen BarraChiara to check the app list and Live Activities settings.
+macOS can take several seconds to report which apps are active. Starting with beta 3, BarraChiara waits for that list and checks it again as the menu returns. The indicator stays available if the list is missing or includes an app outside your chosen rules. If it stays visible, reopen BarraChiara to check the app list and Live Activities settings.
 
 ### Why is my app missing?
 
@@ -107,7 +112,7 @@ The process watches for changes and checks periodically. It adds no Dock or menu
 
 ### Does it collect data?
 
-The app has no analytics, update service or network client. It keeps selected identifiers, local access bookmarks, login preference and a restoration record on your Mac. See [storage and recovery](docs/design.md#storage-and-recovery).
+The app has no analytics, update service or network client. It keeps selected identifiers, your selection mode, local access bookmarks, login preference and a restoration record on your Mac. See [storage and recovery](docs/design.md#storage-and-recovery).
 
 ### How do I uninstall or upgrade?
 

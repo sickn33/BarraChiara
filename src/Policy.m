@@ -46,6 +46,16 @@ NSArray<NSString *> *candidates(NSArray *apps, NSArray *saved) {
             [result addObject:token];
     return result.array;
 }
+NSString *const FollowSystem = @"mode:follow-live-activities";
+NSArray *savedChoice(NSDictionary *prefs) {
+    if (!prefs)
+        return @[];
+    NSArray *ids = prefs[@"selected"];
+    id mode = prefs[@"followSystem"];
+    if (!array(ids) || ![candidates(nil, ids) isEqual:ids] || (mode && !boolean(mode)))
+        return nil;
+    return [mode boolValue] ? [ids arrayByAddingObject:FollowSystem] : ids;
+}
 NSArray *clients(NSDictionary *ua) {
     if (!dict(ua))
         return nil;
@@ -81,9 +91,19 @@ NSString *reason(NSArray *apps, NSArray *chosen) {
         return @"No active apps.";
     for (NSDictionary *app in apps) {
         NSString *token = app[@"id"];
-        if (!validIdentity(token) || ![chosen containsObject:token])
-            return @"An unselected app is active. Using the original indicator setting.";
-        if (![app[@"compact"] boolValue])
+        if (!validIdentity(token))
+            return @"An app has no supported identity. Using the original indicator setting.";
+        if (![chosen containsObject:token]) {
+            if (![chosen containsObject:FollowSystem])
+                return @"An unselected app is active. Using the original indicator setting.";
+            // A saved bundle ID still pins its team, even in follow mode.
+            NSString *bundle = [token componentsSeparatedByString:@"|"].firstObject;
+            NSString *prefix = [bundle stringByAppendingString:@"|"];
+            for (NSString *saved in chosen)
+                if ([saved hasPrefix:prefix])
+                    return @"An app changed teams. Review its identity before continuing.";
+        }
+        if (app[@"compact"] != (__bridge id)kCFBooleanTrue)
             return [NSString
                 stringWithFormat:@"Turn off Live Activities for %@ in System Settings first.", app[@"name"]];
     }
@@ -251,6 +271,11 @@ NSTimeInterval lastOtherUse(NSDictionary *ua, NSArray *chosen, NSTimeInterval no
         NSNumber *t = item[@"usage"][@"lastUsageTime"];
         if (!string(key) || ![t isKindOfClass:NSNumber.class])
             continue;
+        if ([chosen containsObject:FollowSystem]) {
+            NSArray *off = ua[@"APIUsageLiveActivityHiddenClients"];
+            if (array(off) && [key hasPrefix:@"bundle:"] && [off containsObject:[key substringFromIndex:7]])
+                continue;
+        }
         BOOL selected = NO;
         for (NSString *token in chosen) {
             if (validIdentity(token) && [[token componentsSeparatedByString:@"|"].firstObject isEqual:key]) {

@@ -70,6 +70,29 @@ int main(void) {
         [app pause:nil];
         [app.session restore];
         assert([currentRows() isEqual:original]);
+        // Exercise real file notifications without touching the user's preferences.
+        NSData *initial = [NSData dataWithContentsOfFile:uaFile()];
+        [app start:@[FollowSystem]];
+        spin(1.2);
+        assert(hidden());
+        NSArray *apps = @[
+            @{@"client":@{@"identityKey":@"bundle:org.example.Tiles", @"teamIdentifier":@"EXAMPLE001"}},
+            @{@"client":@{@"identityKey":@"bundle:org.example.New", @"teamIdentifier":@"EXAMPLE003"}}
+        ];
+        for (NSNumber *optOut in @[@NO, @YES, @NO]) {
+            NSMutableArray *off = [NSMutableArray arrayWithObject:@"org.example.Tiles"];
+            if (optOut.boolValue)
+                [off addObject:@"org.example.New"];
+            NSDictionary *snapshot = @{@"DisplayInUseState":encode(@{@"version":@1, @"clients":apps}),
+                                       @"APIUsageLiveActivityHiddenClients":off};
+            assert([encode(snapshot) writeToFile:uaFile() atomically:YES]);
+            spin(1.5);
+            assert(optOut.boolValue ? hidden() : [currentRows() isEqual:original]);
+        }
+        [app pause:nil];
+        [app.session restore];
+        assert([initial writeToFile:uaFile() atomically:YES]);
+        puts("New client, Live Activity opt-out and opt-in passed");
         puts("Wake, duplicate unlock, intervening lock, delayed activity data, unselected app and restore passed");
     }
 }

@@ -1,12 +1,12 @@
 // Compiled only in the isolated AppKit test target.
-static void stage(NSAlert *alert, NSArray<NSButton *> *boxes, NSButton *loginButton) {
+static void stage(NSAlert *alert, NSArray<NSButton *> *boxes, NSButton *loginButton, NSButton *follow) {
     static int step;
     step++;
     if (boxes.count != 2 || ![boxes.lastObject.title isEqual:@"org.example.Canvas"] ||
         ![boxes.firstObject.title isEqual:@"org.example.Tiles"])
         abort();
     if (step == 1) {
-        if (boxes.firstObject.state || boxes.lastObject.state || loginButton.state)
+        if (boxes.firstObject.state || boxes.lastObject.state || loginButton.state || follow.state)
             abort();
         [boxes.firstObject performClick:nil];
         [boxes.lastObject performClick:nil];
@@ -24,10 +24,16 @@ static void stage(NSAlert *alert, NSArray<NSButton *> *boxes, NSButton *loginBut
         [NSGraphicsContext restoreGraphicsState];
         [[bitmap representationUsingType:NSBitmapImageFileTypePNG
                               properties:@{}] writeToFile:@"build/panel.png" atomically:YES];
+        [follow performClick:nil];
+        if (boxes.firstObject.enabled || boxes.lastObject.enabled)
+            abort();
         [loginButton performClick:nil];
     } else if (step == 2) {
         if (!boxes.firstObject.state || !boxes.lastObject.state || !loginButton.state ||
-            alert.buttons.count != 3)
+            alert.buttons.count != 3 || !follow.state || boxes.lastObject.enabled)
+            abort();
+        [follow performClick:nil];
+        if (!boxes.firstObject.enabled || !boxes.lastObject.enabled)
             abort();
     } else
         abort();

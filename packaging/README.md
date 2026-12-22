@@ -7,10 +7,10 @@ mkdir -p build/packages
 python3 -m venv build/packages/tools
 source build/packages/tools/bin/activate
 python3 -m pip install dmgbuild==2.0.0
-gh release download v0.4.0-beta.3 --pattern 'BarraChiara-0.4.0-beta.3.zip' --pattern SHA256SUMS --dir build/packages
-(cd build/packages && shasum -a 256 -c SHA256SUMS && unzip -q BarraChiara-0.4.0-beta.3.zip)
-packaging/make-dmg.sh build/packages/BarraChiara-0.4.0-beta.3 build/packages/BarraChiara-0.4.0-beta.3-arm64.dmg
-(cd build/packages && shasum -a 256 BarraChiara-0.4.0-beta.3-arm64.dmg > BarraChiara-0.4.0-beta.3-arm64.dmg.sha256)
+gh release download v0.4.0-beta.4 --pattern 'BarraChiara-0.4.0-beta.4.zip' --pattern SHA256SUMS --dir build/packages
+(cd build/packages && shasum -a 256 -c SHA256SUMS && unzip -q BarraChiara-0.4.0-beta.4.zip)
+packaging/make-dmg.sh build/packages/BarraChiara-0.4.0-beta.4 build/packages/BarraChiara-0.4.0-beta.4-arm64.dmg
+(cd build/packages && shasum -a 256 BarraChiara-0.4.0-beta.4-arm64.dmg > BarraChiara-0.4.0-beta.4-arm64.dmg.sha256)
 ```
 
 The app and disk image are ad hoc signed. This provides a local integrity check. It does not authenticate the developer or provide Apple notarization. Gatekeeper can block the downloaded build. Keep the warning, release source and digest available together. Rebuilding the disk image can produce a different digest.

@@ -72,6 +72,7 @@ static void login(BOOL turnOn) {
 @interface Controller : NSObject <NSApplicationDelegate>
 @property(strong) Session *session;
 @property(copy) NSArray *choice;
+@property(copy) NSArray<NSButton *> *manualBoxes;
 @property(strong) dispatch_source_t activityFile;
 @property(strong) NSTimer *timer;
 @property(strong) NSTimer *soon;
@@ -330,6 +331,10 @@ static void login(BOOL turnOn) {
 #endif
     self.ended = YES;
 }
+- (void)followChanged:(NSButton *)sender {
+    for (NSButton *box in self.manualBoxes)
+        box.enabled = sender.state != NSControlStateValueOn;
+}
 - (void)configure {
     if (self.panel || self.ended)
         return;
@@ -354,9 +359,9 @@ static void login(BOOL turnOn) {
         NSArray<NSString *> *tokens = candidates(activeApps, self.choice);
         BOOL needsAccess = !activeApps && !self.choice.count;
         a.messageText = self.running ? @"Manage your apps" : @"Choose your apps";
-        NSString *desc = @"Check the bundle and team IDs before selecting an app. The white indicator "
-                         @"disappears only when all active apps are selected and their Live Activities are "
-                         @"off. Reopen BarraChiara to restore it.";
+        NSString *desc = @"Choose trusted apps below or follow macOS to include every eligible app "
+                         @"whose Live Activities you turn off, including future apps. "
+                         @"This hides the white reminder while those apps control your Mac.";
         if (needsAccess)
             desc = @"Use a supported app first. Allow BarraChiara to read the activity list if macOS asks. "
                    @"No app is selected automatically.";
@@ -374,12 +379,16 @@ static void login(BOOL turnOn) {
         if (self.status.length && !needsAccess)
             desc = [NSString stringWithFormat:@"%@\n\n%@", self.status, desc];
         a.informativeText = desc;
+        NSButton *follow = [NSButton checkboxWithTitle:@"Follow macOS Live Activities"
+                                                 target:self action:@selector(followChanged:)];
+        follow.state = [self.choice containsObject:FollowSystem];
+        follow.toolTip = @"Use the Live Activities choices in Privacy & Security. Your manual list is saved.";
         NSButton *autoRun = [NSButton checkboxWithTitle:@"Open at login" target:nil action:nil];
         autoRun.state = loginActive() || pendingLogin();
         NSMutableArray<NSButton *> *boxes = [NSMutableArray array];
-        if (tokens.count) {
+        if (tokens.count || follow.state) {
             CGFloat height = MIN(tokens.count, 4) * 54 + 4;
-            NSView *body = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 368, height + 36)];
+            NSView *body = [[NSView alloc] initWithFrame:NSMakeRect(0, 0, 368, height + 66)];
             NSScrollView *scroll = [[NSScrollView alloc] initWithFrame:NSMakeRect(0, 36, 368, height)];
             scroll.hasVerticalScroller = tokens.count > 4;
             scroll.autohidesScrollers = YES;
@@ -411,6 +420,10 @@ static void login(BOOL turnOn) {
                 [list addSubview:label];
                 [boxes addObject:button];
             }
+            self.manualBoxes = boxes;
+            [self followChanged:follow];
+            follow.frame = NSMakeRect(0, height + 40, 368, 24);
+            [body addSubview:follow];
             scroll.documentView = list;
             [list scrollPoint:NSMakePoint(0, NSHeight(list.bounds))];
             [body addSubview:scroll];
@@ -419,7 +432,7 @@ static void login(BOOL turnOn) {
             a.accessoryView = body;
         }
         [a addButtonWithTitle:needsAccess ? @"Read activities" : self.running ? @"Apply" : @"Enable"];
-        a.buttons.firstObject.enabled = needsAccess || tokens.count;
+        a.buttons.firstObject.enabled = needsAccess || tokens.count || follow.state;
         [a addButtonWithTitle:self.running ? @"Close" : @"Cancel"];
         if (self.running || [NSFileManager.defaultManager fileExistsAtPath:statePath(@"restore.plist")] ||
             [NSFileManager.defaultManager fileExistsAtPath:statePath(Prefs)] ||
@@ -428,7 +441,7 @@ static void login(BOOL turnOn) {
             pendingLogin())
             [a addButtonWithTitle:@"Restore and Quit"];
 #ifdef BAR_PANEL
-        stage(a, boxes, autoRun);
+        stage(a, boxes, autoRun, follow);
 #endif
         NSInteger result = [a runModal];
         if (result == NSAlertThirdButtonReturn) {
@@ -475,7 +488,8 @@ static void login(BOOL turnOn) {
                 }
                 [selected addObject:tokens[i]];
             }
-        if (!selected.count) {
+        BOOL useSystem = follow.state == NSControlStateValueOn;
+        if (!selected.count && !useSystem) {
             message(@"No app selected", @"Choose an app or use Restore and Quit to turn off BarraChiara.");
             dispatch_async(dispatch_get_main_queue(), ^{
                 [self configure];
@@ -506,9 +520,10 @@ static void login(BOOL turnOn) {
             login(autoRun.state == NSControlStateValueOn);
             require(
                 saveState(Prefs,
-                          @{@"selected" : selected, @"login" : @(autoRun.state == NSControlStateValueOn)}),
+                          @{@"selected" : selected, @"followSystem" : @(useSystem),
+                            @"login" : @(autoRun.state == NSControlStateValueOn)}),
                 @"Could not save your selection.");
-            [self start:selected];
+            [self start:useSystem ? [selected arrayByAddingObject:FollowSystem] : selected];
             [self observeActivities];
             self.status = [self.session update:YES];
             self.refresh = NO;
@@ -537,6 +552,7 @@ static void login(BOOL turnOn) {
                 [self configure];
             });
     } @finally {
+        self.manualBoxes = nil;
         self.panel = NO;
         if (self.running)
             [self queue:NO];
@@ -557,9 +573,8 @@ static void login(BOOL turnOn) {
             [self.session restore];
             self.status = @"Cannot read the saved selection. Select your apps again.";
         }
-        NSArray *choice = opts[@"selected"];
-        self.choice = [choice isKindOfClass:NSArray.class] ? candidates(nil, choice) : @[];
-        if (choice && ![self.choice isEqual:choice]) {
+        self.choice = savedChoice(opts);
+        if (!self.choice) {
             self.choice = @[];
             self.status = @"Saved app identities could not be verified. Select your apps again.";
         }
@@ -574,7 +589,8 @@ static void login(BOOL turnOn) {
 #ifdef BAR_TEST
 #ifdef BAR_PANEL
         [self configure];
-        if (!self.running || !mockLogin || ![entry(currentRows())[@"isAllowed"] isEqual:@NO])
+        if (!self.running || !mockLogin || ![entry(currentRows())[@"isAllowed"] isEqual:@NO] ||
+            ![self.choice isEqual:savedChoice(loadState(Prefs))] || ![self.choice containsObject:FollowSystem])
             abort();
         [self applicationShouldHandleReopen:NSApp hasVisibleWindows:NO];
 #else

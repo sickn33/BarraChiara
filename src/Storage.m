@@ -138,15 +138,12 @@ NSArray *currentApps(void) {
                                                       kCFPreferencesCurrentUser, kCFPreferencesAnyHost));
     id hidden = CFBridgingRelease(CFPreferencesCopyValue(CFSTR("APIUsageLiveActivityHiddenClients"), ua,
                                                          kCFPreferencesCurrentUser, kCFPreferencesAnyHost));
-    if (raw) {
-        NSArray *fresh = clients(
-            @{@"DisplayInUseState" : raw,
-              @"APIUsageLiveActivityHiddenClients" : hidden ?: @[]});
-        if (!fresh)
-            return nil;
-        if (![fresh isEqual:disk])
-            return nil;
-    }
+    if (!raw)
+        return nil;
+    NSArray *fresh = clients(@{@"DisplayInUseState" : raw,
+                               @"APIUsageLiveActivityHiddenClients" : hidden ?: @[]});
+    if (![fresh isEqual:disk])
+        return nil;
 #endif
     return disk;
 }
