@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0-beta.3 · 2026-12-22
+
+- Fix a white indicator that could stay visible after unlocking a Mac even when the saved preference was correct. Wait for macOS to report the active apps again and recheck the selection before hiding the indicator.
+- Cancel a pending refresh when the screen locks again or the settings panel opens. Add regression tests for repeated unlocks and changes to the active app list.
+
 ## 0.4.0-beta.2 · 2026-12-21
 
 - Identify the blue pill and white fallback icon with a visual guide and a comparison of three tools.

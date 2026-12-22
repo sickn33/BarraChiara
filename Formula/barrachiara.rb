@@ -1,9 +1,9 @@
 class Barrachiara < Formula
   desc "Hide the white macOS Protection Override icon for selected apps"
   homepage "https://sickn33.github.io/BarraChiara/"
-  url "https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2.zip"
-  version "0.4.0-beta.2"
-  sha256 "2b31b4e6c27704f8b3de88d389cc12b287f4a5c76864778a48ebbd5389f8e62b"
+  url "https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3.zip"
+  version "0.4.0-beta.3"
+  sha256 "b5b1f16bbef895b571d2efd2bd303c7246b0bafcb13f76713411a7f0d32cac79"
   license "GPL-3.0-only"
 
   depends_on arch: :arm64

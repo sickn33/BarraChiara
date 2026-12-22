@@ -79,6 +79,8 @@ static void login(BOOL turnOn) {
 @property(strong) NSTimer *settling;
 @property NSTimeInterval scheduledUse;
 @property BOOL pendingRecovery;
+@property BOOL rebuilding;
+@property(strong) NSTimer *rebuildTimer;
 @property(copy) NSString *status;
 @property BOOL panel, running, sleeping, refresh, ended, reported;
 @property int lockFD;
@@ -148,6 +150,28 @@ static void login(BOOL turnOn) {
                                                           [weak queue:YES];
                                                       }];
 }
+- (void)cancelRebuild {
+    [self.rebuildTimer invalidate];
+    self.rebuildTimer = nil;
+    self.rebuilding = NO;
+}
+// A preference write can succeed before the new menu exists. Separate the two
+// writes across run-loop turns and recheck all active apps before committing.
+- (NSString *)beginRebuild {
+    [self cancelRebuild];
+    NSString *why = [self.session beginRefresh];
+    if (why)
+        return why;
+    __weak Controller *weak = self;
+    self.rebuildTimer = [NSTimer scheduledTimerWithTimeInterval:1.2 repeats:NO block:^(NSTimer *timer) {
+        Controller *owner = weak;
+        if (!owner || owner.rebuildTimer != timer)
+            return;
+        owner.rebuildTimer = nil;
+        [owner tick];
+    }];
+    return nil;
+}
 - (void)tick {
     if (!self.running || self.sleeping)
         return;
@@ -160,9 +184,18 @@ static void login(BOOL turnOn) {
             self.status = @"Unsupported macOS version. Indicator management paused.";
             return;
         }
-        NSString *why = [self.session update:self.refresh];
+        if (self.rebuildTimer.valid) {
+            if (!self.session.check())
+                return;
+            [self cancelRebuild];
+        }
+        BOOL rebuild = self.rebuilding;
+        NSString *why = rebuild ? [self beginRebuild] : [self.session update:self.refresh];
         self.refresh = NO;
+        if (rebuild && !why)
+            return;
         if (why) {
+            self.rebuilding = rebuild;
             [self cancelRecovery];
             self.pendingRecovery = YES;
         } else
@@ -197,6 +230,7 @@ static void login(BOOL turnOn) {
         dispatch_source_cancel(self.activityFile);
         self.activityFile = nil;
     }
+    [self cancelRebuild];
     [self cancelRecovery];
     self.scheduledUse = 0;
     self.sleeping = YES;
@@ -210,6 +244,10 @@ static void login(BOOL turnOn) {
     if (!self.running)
         return;
     self.sleeping = NO;
+    if (n) {
+        [self cancelRebuild];
+        self.rebuilding = YES;
+    }
     if (!self.timer) {
         self.timer = [NSTimer scheduledTimerWithTimeInterval:15
                                                      repeats:YES
@@ -268,6 +306,7 @@ static void login(BOOL turnOn) {
 }
 - (void)start:(NSArray *)choice {
     require(choice.count > 0, @"Select at least one app.");
+    [self cancelRebuild];
     self.choice = choice;
     self.session = newSession(choice);
     self.running = YES;
@@ -294,6 +333,7 @@ static void login(BOOL turnOn) {
 - (void)configure {
     if (self.panel || self.ended)
         return;
+    [self cancelRebuild];
     self.panel = YES;
     @try {
         if (self.running) {

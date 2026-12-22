@@ -21,6 +21,7 @@ NSDictionary *restoring(NSDictionary *before, NSDictionary *now);
 @property(copy) NSString * (^check)(void);
 @property(copy) void (^settle)(void);
 - (void)restore;
+- (NSString *)beginRefresh;
 - (NSString *)update:(BOOL)refresh;
 @end
 void require(BOOL ok, NSString *message);

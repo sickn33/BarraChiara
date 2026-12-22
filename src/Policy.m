@@ -182,7 +182,7 @@ static BOOL same(id a, id b) { return a == b || [a isEqual:b]; }
     require(self.saveJournal(nil) && ![self journal],
             @"Restored the original setting but could not remove the journal.");
 }
-- (NSString *)update:(BOOL)refresh {
+- (NSString *)update:(BOOL)refresh prepareOnly:(BOOL)prepareOnly {
     @try {
         NSString *why = self.check();
         if (why) {
@@ -203,6 +203,9 @@ static BOOL same(id a, id b) { return a == b || [a isEqual:b]; }
         if (!refresh && v && ![v[@"isAllowed"] boolValue])
             return nil;
         [self set:setting(v, YES) from:a];
+        // Leave the indicator available while the system rebuilds its menu.
+        if (prepareOnly)
+            return nil;
         self.settle();
         why = self.check();
         if (why) {
@@ -223,6 +226,12 @@ static BOOL same(id a, id b) { return a == b || [a isEqual:b]; }
         } @
         throw;
     }
+}
+- (NSString *)beginRefresh {
+    return [self update:YES prepareOnly:YES];
+}
+- (NSString *)update:(BOOL)refresh {
+    return [self update:refresh prepareOnly:NO];
 }
 @end
 

@@ -64,13 +64,13 @@ Open `~/Applications/BarraChiara.app` and choose your apps.
 
 **Gatekeeper can block this download.** The app has no Developer ID signature. If macOS blocks it, use a local build or consult [Apple’s guidance](https://support.apple.com/en-us/102445).
 
-[Download the Apple silicon DMG](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2-arm64.dmg) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2-arm64.dmg.sha256)
+[Download the Apple silicon DMG](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3-arm64.dmg) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3-arm64.dmg.sha256)
 
 Open the disk image, drag **BarraChiara** to **Applications**, eject the image and open the installed copy. No compiler is needed.
 
 ### Source ZIP · without Homebrew
 
-[Download the source ZIP](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/BarraChiara-0.4.0-beta.2.zip) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.2/SHA256SUMS)
+[Download the source ZIP](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/BarraChiara-0.4.0-beta.3.zip) · [SHA-256](https://github.com/sickn33/BarraChiara/releases/download/v0.4.0-beta.3/SHA256SUMS)
 
 Extract the ZIP and open Terminal in its folder. With Apple’s Command Line Tools or Xcode installed, run `./install.sh` and open `~/Applications/BarraChiara.app`. The installer builds locally and refuses to overwrite an existing copy.
 
@@ -90,6 +90,10 @@ Extract the ZIP and open Terminal in its folder. With Apple’s Command Line Too
 ### Why is the blue pill still there?
 
 BarraChiara only manages the white fallback icon. Check Live Activities for each active app. macOS may keep the blue pill visible for over a minute after another app stops. Give it time to settle.
+
+### Why does the white icon briefly return after unlocking my Mac?
+
+macOS can take several seconds to report which apps are active. Starting with beta 3, BarraChiara waits for that list and checks it again as the menu returns. The indicator stays available if the list is missing or includes an app you have not selected. If it stays visible, reopen BarraChiara to check the app list and Live Activities settings.
 
 ### Why is my app missing?
 
